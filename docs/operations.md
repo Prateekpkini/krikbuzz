@@ -2,6 +2,16 @@
 
 ## Deployment
 
+### Vercel
+
+The repository includes a Vite build, a Node HTTP server export in api/index.mjs and rewrites for /ws and /api. Use Fluid compute and attach a persistent PostgreSQL connection through DATABASE_URL. Set ORIGIN to the canonical HTTPS domain and point REDIS_URL at the same Redis service used by the worker. Run `vercel deploy --prod` after linking the authorized project. Re-run the scripts with BASE set to the production origin. Check that responses come from the application and that WebSocket connections resume after the configured 300-second function lifetime. [Vercel documents the connection lifetime and reconnect behavior](https://vercel.com/docs/functions/websockets).
+
+An idle function cannot guarantee a three-second tick. Keep an always-on instance of the Node server running with the same Postgres and Redis settings. Row locking prevents simultaneous ticks. If that instance is unavailable, delivery generation can pause when Vercel suspends a function. For a disposable evaluation of the UI only, explicitly set KRIKBUZZ_PREVIEW=1 without DATABASE_URL. This mode displays a warning, uses isolated in-memory data, and loses scores and accounts on a cold start. Never use genuine credentials there.
+
+The public site at https://krikbuzz-vert.vercel.app uses the Vercel CLI deployment path and the free Neon integration. The integration provides DATABASE_URL and DATABASE_URL_UNPOOLED. The latter carries PostgreSQL listener traffic when REDIS_URL is absent. The Vercel project has Web Push keys configured. Git pushes alone do not publish a new deployment. Run the CLI from the linked project after updating main. Validate health, contracts and replay against the assigned origin.
+
+### Always-on service
+
 Use Node 22.19 or later on the Node 22 line. Run an always-on web process with WebSocket upgrades, a persistent PostgreSQL database and optional Redis. Keep the app and API on the same origin. A static host alone cannot run the service.
 
 1. For Compose set DB_PASSWORD in a private .env file to a random alphanumeric password. Run `docker compose up --build -d`. The database and Redis have no published ports. For local HTTP turn off the reverse proxy's forced HTTPS or use a local TLS endpoint with matching ORIGIN. Compose sets NODE_ENV to production, so prefer HTTPS for browser use.

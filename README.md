@@ -2,7 +2,7 @@
 
 Follow a simulated India–Australia T20, rewind a wicket without losing live updates, ask for the evidence behind a momentum shift and predict the next over with other fans. Scores, replay and the analyst all use the same sequenced deliveries.
 
-**Deployment status** · Local and CI builds tested. No public URL yet. Railway rejected new project creation on the expired trial. No infrastructure purchase was made.
+**[Open Krikbuzz Live](https://krikbuzz-vert.vercel.app)** · Vercel with Neon PostgreSQL on the free database plan. The public app passed HTTP, browser and reconnect checks. The simulation can pause when functions are idle. A separate always-on worker is still required for uninterrupted operation.
 
 ![Krikbuzz Live desktop match centre](docs/1440.jpg)
 
@@ -84,7 +84,7 @@ The first event locks an over, including a wide. Six legal balls complete it. Th
 
 ## Verification
 
-Run the following in a separate terminal with the server running. Use Chrome locally. CI installs Chromium. For an isolated test deployment set BASE to its origin. The tests create accounts, messages and predictions. The load test requires synchronized clocks.
+Run the following in a separate terminal with the server running. Use Chrome locally. CI installs Chromium. For an isolated test deployment set BASE to its origin. The tests create accounts, messages and predictions. The load harness estimates server time from /api/time and the lowest round-trip sample.
 
 ```sh
 npm test
@@ -92,6 +92,7 @@ node tests/admin.mjs
 node tests/contracts.mjs
 node tests/load.mjs
 node tests/journey.mjs
+node tests/pwa.mjs
 node tests/visual.mjs
 ```
 
@@ -107,6 +108,19 @@ Each run disconnects all clients for 5.3 seconds. Latencies measure generation t
 
 Nine automated scoring and reliability tests passed. The HTTP contract script and standalone admin checks passed. Browser journeys passed at 390 and 1440 px with signup, login, replay, predictions, chat, analyst, analytics, offline reload and reconnection. Five screenshot widths passed horizontal overflow checks. Local Lighthouse measured 84 performance and 100 accessibility with LCP 3.2 s. The dependency audit reported zero known advisories after upgrading Lighthouse.
 
+### Public deployment evidence
+
+The initial disposable preview had divergent sequences on different instances. The production deployment uses a shared Neon database. When Redis is absent, PostgreSQL LISTEN and NOTIFY on a direct connection signal connected replicas. The ordered SQL drain repairs missed ball wakeups. The Redis path is tested in CI.
+
+| Public test | Live samples | p50 | p95 | p99 | Max | Missed / duplicate / unordered |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| 50 clients after attaching Neon | 520 | 166 ms | 263 ms | 478 ms | 581 ms | 0 / 0 / 0 |
+| 50 clients after PWA update | 533 | 138 ms | 310 ms | 503 ms | 597 ms | 0 / 0 / 0 |
+
+The final test used an estimated server offset of +1,985 ms at start and +1,978 ms at end. Minimum round trips were 236 and 218 ms respectively. Asymmetric network delays introduce uncertainty. Samples cover live messages after each socket opened. The sequence audit includes replay. These measurements describe the test windows only.
+
+Public HTTP contracts and Playwright journeys at 390 and 1440 px passed. Screenshots above were taken on the public origin. Lighthouse measured 98 performance, 100 accessibility and 1.8 s LCP on a hosted run before the last icon update. Chrome returned no installability errors. Synthetic speech input filled the question field, and two test push events for one wicket produced one notification.
+
 ### Release gaps
 
-The production URL, hosting continuity, managed backups, Docker build, real provider latency, physical microphone, browser installation and delivery to a real push endpoint remain unverified. The subscription lifecycle test uses synthetic data. No 3D renderer is shipped. The browser shows a short rolling replay window. Predictions, chat and analytics are specific to the demo. See the operations guide for limits and scaling work. No competition point total is asserted.
+The hosted simulator missed the three-second cadence when there was no sustained traffic. One observed interval was 23.441 s. Free-tier usage caps, managed restores, the Docker build, a live Groq integration, physical microphone capture, installation on a device and end-to-end push delivery remain unverified. The subscription lifecycle test uses synthetic data. No 3D renderer is shipped. The browser shows a short rolling replay window. Predictions, chat and analytics are specific to the demo. Production was deployed by CLI because automatic GitHub connection did not complete. See the operations guide for limits and scaling work. No competition point total is asserted.

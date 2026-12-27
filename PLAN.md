@@ -21,4 +21,5 @@ Baseline 598ce88 has only a README. The supplied brief is the contract. No separ
 - [x] M7. Inspected five browser widths, moved replay away from target, corrected badge contrast and reduced stadium bytes. Two browser journeys passed including offline recovery.
 - [x] Operations. Added Compose, CI, recovery instructions, screenshots and five-minute demo. Admin permissions and subscription round trip passed.
 - [ ] Validate actual provider, voice, installation and device push. No external credentials or device delivery verification.
-- [ ] Production. Railway refused project creation on the expired trial. No paid plan was started. Repeat tests with BASE and SECOND after provisioning and enter the public URL in README.
+- [x] Public URL and persistence. Railway refused project creation on the expired trial. Deployed to Vercel and connected the approved free Neon plan. Public contracts, two browser widths, manifest checks, simulated push and voice checks, and two 50-client tests passed. See README for measurements.
+- [ ] Continuous idle operation. Vercel suspends idle functions. Provision an always-on Node worker against the same database to guarantee cadence and retest through an idle interval.

@@ -735,3 +735,21 @@ dialog form {
     font-size: 7px;
   }
 }
+@media (max-width: 600px) {
+  .meta {
+    font-size: 10px;
+  }
+  .format {
+    display: none;
+  }
+  .title small {
+    font-size: 11px;
+  }
+  .hero {
+    background-image:
+      linear-gradient(90deg, #06111df5, #0714208a 75%), url(/stadium.webp);
+  }
+}
+.picks ~ p em {
+  animation: score 0.5s;
+}

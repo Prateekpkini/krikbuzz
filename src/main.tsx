@@ -142,6 +142,7 @@ function App() {
           <>
             <Hero
               b={b}
+              live={live}
               replay={!!seq}
               open={() => {
                 if (page > 1) tab(0);

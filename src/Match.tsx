@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   History,
   Radio,
@@ -13,10 +13,12 @@ import { batting, grouped, line } from "./facts";
 export function Hero({
   b,
   replay,
+  live,
   open,
 }: {
   b: Ball;
   replay: boolean;
+  live: boolean;
   open: () => void;
 }) {
   const s = b.s;
@@ -25,9 +27,11 @@ export function Hero({
       <div className="row meta">
         <b className="live">
           <Radio size={15} />
-          {replay ? "REPLAY" : "LIVE"}
+          {replay ? "REPLAY" : live ? "LIVE" : "SAVED"}
         </b>{" "}
-        T20 INTERNATIONAL <span>•</span> MATCH {s.cycle}
+        <span>
+          T20 <span className="format">INTERNATIONAL </span>· MATCH {s.cycle}
+        </span>
       </div>
       {[0, 1].map((i) => {
         const score = i === 0 ? s.first || s : s.first ? s : null;
@@ -96,6 +100,18 @@ export function Replay({
 }) {
   const seek = (n: number) =>
     go(balls[Math.max(0, Math.min(balls.length - 1, n))].seq);
+  const [playing, play] = useState(false);
+  const current = balls[i];
+  const next = balls[i + 1]?.seq;
+  useEffect(() => {
+    if (!playing) return;
+    if (!next || current.complete || current.s.ended) {
+      play(false);
+      return;
+    }
+    const id = setTimeout(() => go(next), 850);
+    return () => clearTimeout(id);
+  }, [playing, next, current.seq, go]);
   return (
     <section>
       <div className="row">
@@ -116,6 +132,22 @@ export function Replay({
         </button>
       </div>
       <div className="row wrap">
+        <button
+          onClick={() => {
+            if (!playing)
+              seek(
+                balls.findIndex(
+                  (x) =>
+                    x.cycle === current.cycle &&
+                    x.innings === current.innings &&
+                    x.over === current.over,
+                ),
+              );
+            play(!playing);
+          }}
+        >
+          {playing ? "Pause" : "Play over"}
+        </button>
         {["Previous over", "Last wicket", "Last boundary"].map((label, j) => {
           const idx = balls
             .slice(0, i)

@@ -213,6 +213,7 @@ export function Arena({ b, update, login }: { b: Ball } & Props) {
     [msg, say] = useState("");
   const innings = b.s.ended || b.over === 20 ? 2 : b.innings;
   const over = innings !== b.innings ? 1 : b.over + 1;
+  useEffect(() => say(""), [over, innings, b.cycle]);
   useEffect(() => {
     api("predictions")
       .then(set)
@@ -259,7 +260,6 @@ export function Arena({ b, update, login }: { b: Ball } & Props) {
                       over,
                       cycle: b.cycle,
                     });
-                    say("Prediction locked");
                     set(await api("predictions"));
                   } catch (e: any) {
                     say(e.message);

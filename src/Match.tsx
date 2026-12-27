@@ -161,7 +161,9 @@ export function Card({ bs }: { bs: Ball[] }) {
             ),
           )}
         </div>
-        <strong>{b.total} runs</strong>
+        <strong>
+          {b.total} {b.total === 1 ? "run" : "runs"}
+        </strong>
       </div>
       <table>
         <thead>

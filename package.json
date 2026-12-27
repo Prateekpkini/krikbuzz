@@ -44,7 +44,7 @@
     "@types/react-dom": "^19.3.0",
     "@types/web-push": "^3.6.4",
     "@types/ws": "^8.18.2",
-    "lighthouse": "^12.8.2",
+    "lighthouse": "^13.9.1",
     "prettier": "^3.10.3",
     "typescript": "^5.9.3",
     "vite": "^6.4.6"

@@ -42,7 +42,7 @@ function Diagnostics() {
   );
 }
 function App() {
-  const { balls, status, update } = useFeed();
+  const { balls, status, update, preview } = useFeed();
   const [user, set] = useState<User | null>(() => stored("account")),
     [modal, show] = useState(false),
     [light, theme] = useState(!!stored("light")),
@@ -125,6 +125,12 @@ function App() {
         </div>
       </header>
       <main className="shell">
+        {preview && (
+          <p role="status">
+            Temporary preview · Scores and accounts can reset. Use test details
+            only.
+          </p>
+        )}
         <div className="row title">
           <h1>India vs Australia</h1>
           <span>Simulated match</span>

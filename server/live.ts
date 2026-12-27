@@ -1,7 +1,7 @@
 import { WebSocketServer, WebSocket } from "ws";
 import { Redis } from "ioredis";
 import type { Server } from "node:http";
-import { env, query, history } from "./db.ts";
+import { env, query, history, allowed } from "./db.ts";
 import type { Ball } from "../src/cricket.ts";
 export const metrics = {
   connected: 0,
@@ -90,12 +90,13 @@ export async function live(server: Server) {
     const { pathname, searchParams: p } = new URL(req.url!, "http://localhost");
     const since = Number(p.get("since") || 0);
     if (
-      pathname != "/ws" ||
+      (pathname != "/ws" &&
+        !(env.VERCEL === "1" && pathname === "/api/index")) ||
       p.get("matchId") !== "demo" ||
       !Number.isSafeInteger(since) ||
       since < 0 ||
       since > 2147483647 ||
-      (req.headers.origin && req.headers.origin !== env.ORIGIN)
+      !allowed(req.headers.origin, req.headers.host)
     )
       return socket.destroy();
     wss.handleUpgrade(req, socket, buf, (ws) => {

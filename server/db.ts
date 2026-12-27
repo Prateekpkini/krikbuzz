@@ -3,13 +3,29 @@ import { PGlite } from "@electric-sql/pglite";
 import { readFileSync } from "node:fs";
 import type { Ball } from "../src/cricket.ts";
 export const env = process.env;
-if (env.NODE_ENV === "production" && (!env.DATABASE_URL || !env.ORIGIN))
+export const preview =
+  env.VERCEL === "1" && !env.DATABASE_URL && env.KRIKBUZZ_PREVIEW === "1";
+if (env.VERCEL_URL && !env.ORIGIN) env.ORIGIN = "https://" + env.VERCEL_URL;
+export function allowed(origin: string | undefined, host: string | undefined) {
+  return (
+    !origin ||
+    origin === env.ORIGIN ||
+    (env.VERCEL === "1" && origin === "https://" + host)
+  );
+}
+if (
+  env.NODE_ENV === "production" &&
+  !preview &&
+  (!env.DATABASE_URL || !env.ORIGIN)
+)
   throw Error("Set DATABASE_URL and ORIGIN");
 const pg = env.DATABASE_URL
   ? new Pool({ connectionString: env.DATABASE_URL })
   : null;
 pg?.on("error", (e) => console.error(e.message));
-const local = pg ? null : new PGlite(env.DATA_DIR || ".data");
+const local = pg
+  ? null
+  : new PGlite(preview ? "memory://" : env.DATA_DIR || ".data");
 type Query = (sql: string, p?: any[]) => Promise<any[]>;
 type Client = { query: Function };
 const embedded =
@@ -37,7 +53,12 @@ export async function transaction<T>(
   return local!.transaction((t) => task(embedded(t)));
 }
 export async function migrate() {
-  const sql = readFileSync(new URL("./schema.sql", import.meta.url), "utf8");
+  const sql = readFileSync(
+    env.VERCEL === "1"
+      ? "server/schema.sql"
+      : new URL("./schema.sql", import.meta.url),
+    "utf8",
+  );
   if (pg)
     await transaction(async (q) => {
       await q("SELECT pg_advisory_xact_lock(349410)");

@@ -25,6 +25,7 @@ export async function api(path: string, body?: object) {
 export function useFeed() {
   const [balls, set] = useState<Ball[]>(() => stored("recent") || []);
   const [status, change] = useState("Connecting");
+  const [preview, mark] = useState(false);
   const [update, bump] = useState(0);
   useEffect(() => {
     let stop = false,
@@ -40,8 +41,11 @@ export function useFeed() {
     };
     async function connect() {
       try {
-        if (!last) {
-          const m = (await api("/matches")).matches[0];
+        const info = await api("/matches");
+        if (stop) return;
+        mark(!!info.preview);
+        const m = info.matches[0];
+        if (!last || info.preview || last > m.seq) {
           const data: Ball[] = (await api("balls?cycle=" + m.snapshot.cycle))
             .balls;
           if (stop) return;
@@ -96,5 +100,5 @@ export function useFeed() {
   useEffect(() => {
     if (balls.length) localStorage.setItem("recent", JSON.stringify(balls));
   }, [balls]);
-  return { balls, status, update };
+  return { balls, status, update, preview };
 }

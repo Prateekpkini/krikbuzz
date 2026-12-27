@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/index.mjs": {
+      "includeFiles": "{server/**,src/cricket.ts,src/facts.ts,node_modules/@electric-sql/pglite/dist/**}",
+      "maxDuration": 300
+    }
+  },
+  "rewrites": [
+    { "source": "/ws", "destination": "/api/index" },
+    { "source": "/api/:path*", "destination": "/api/index" }
+  ]
+}

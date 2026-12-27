@@ -3,7 +3,15 @@ import express from "express";
 import helmet from "helmet";
 import { createServer } from "node:http";
 import { z } from "zod";
-import { query, env, migrate, history, closeDb } from "./db.ts";
+import {
+  query,
+  env,
+  migrate,
+  history,
+  closeDb,
+  allowed,
+  preview,
+} from "./db.ts";
 import { live, metrics, redis } from "./live.ts";
 import { auth, admin, required, limit, fail } from "./auth.ts";
 import { arena, tick, match } from "./game.ts";
@@ -32,7 +40,7 @@ app.use(
 );
 app.use("/api", (req, res, next) => {
   res.set("Cache-Control", "no-store");
-  if (req.headers.origin && req.headers.origin !== env.ORIGIN)
+  if (!allowed(req.headers.origin, req.headers.host))
     fail(403, "Origin denied");
   next();
 });
@@ -43,7 +51,7 @@ arena(app);
 notifications(app);
 const path = "/api/matches/demo/";
 app.get("/api/matches", async (_, res) =>
-  res.json({ matches: [await match()] }),
+  res.json({ matches: [await match()], preview }),
 );
 app.get(path + "balls", async (req, res) => {
   const since = z.coerce
@@ -143,9 +151,11 @@ const cleanup = await live(server);
 await simulate();
 const timer = setInterval(() => void simulate().catch(console.error), 350);
 const repair = setInterval(() => void recover().catch(console.error), 12000);
-server.listen(port, () =>
-  console.log(JSON.stringify({ port, origin: env.ORIGIN })),
-);
+export default server;
+if (env.VERCEL !== "1")
+  server.listen(port, () =>
+    console.log(JSON.stringify({ port, origin: env.ORIGIN })),
+  );
 for (const sig of ["SIGINT", "SIGTERM"])
   process.once(sig, () => {
     clearInterval(timer);

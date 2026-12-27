@@ -197,7 +197,7 @@ dialog {
 .hero {
   background:
     linear-gradient(90deg, #06111dfa, #071420cc 29%, #07142026 70%),
-    url(/stadium.png) center/cover;
+    url(/stadium.webp) center/cover;
   color: white;
   position: relative;
   padding: 26px 34px;
@@ -212,7 +212,7 @@ dialog {
 }
 .live {
   font-size: 11px;
-  background: #e43349;
+  background: #cd263f;
   color: white;
   border-radius: 6px;
   padding: 4px 9px;

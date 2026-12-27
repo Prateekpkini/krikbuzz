@@ -11,7 +11,7 @@ self.addEventListener("install", (event) =>
       ].map((x) => x[1]);
       await cache.addAll([
         ...assets,
-        "/stadium.png",
+        "/stadium.webp",
         "/au.svg",
         "/in.svg",
         "/icon.svg",

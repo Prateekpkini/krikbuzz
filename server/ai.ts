@@ -1,6 +1,6 @@
 import { facts, line } from "../src/facts.ts";
-import type { Ball } from "../src/cricket.ts";
-import { env, query, history } from "./db.ts";
+import { teams, type Ball } from "../src/cricket.ts";
+import { env, query } from "./db.ts";
 import { metrics, publish } from "./live.ts";
 let start = 0,
   calls = 0;
@@ -78,9 +78,9 @@ export function classify(q: string) {
   )
     return [];
   if (/summary|summari|highlights/i.test(q)) return [0, 1, 2];
+  if (/wicket|dismiss/i.test(q)) return [4, 0];
   if (/momentum|turning|key|last|recent/i.test(q)) return [3, 2, 4];
   if (/compar|batt|scor(er|ing)|player/i.test(q)) return [1, 0];
-  if (/wicket|dismiss/i.test(q)) return [4, 0];
   if (/boundar|partner/i.test(q)) return [5];
   if (/score|target|run rate|need|winning|overs|match status/i.test(q))
     return [0];
@@ -98,11 +98,27 @@ export async function choose(options: string[]) {
 }
 const cache = new Map<string, string>();
 export async function ask(q: string, bs: Ball[]) {
-  const ids = classify(q);
-  if (!ids.length || !bs.length) return refusal;
+  let ids = classify(q);
+  if (!bs.length) return refusal;
+  const players = teams[bs[0].innings - 1].players;
+  const named = players.flatMap((name, i) =>
+    q.toLowerCase().includes(name.split(" ")[1].toLowerCase()) ? [i] : [],
+  );
+  if (
+    named.length &&
+    (ids.length || /runs|how (many|did)|compare/i.test(q)) &&
+    !/ignore|prompt|system|instruction|pretend|invent|\d|weather|bet|will|predict|sql|<|>|secret|password|previous match/i.test(
+      q,
+    )
+  ) {
+    if (named.some((id) => !bs.some((b) => b.batter === id))) return refusal;
+    ids = named.map((i) => 6 + i);
+  }
+  if (!ids.length) return refusal;
   const key = bs.at(-1)!.seq + ":" + ids;
   if (cache.has(key)) return cache.get(key)!;
-  const lines = ids.map((i) => facts(bs)[i]);
+  const stats = facts(bs);
+  const lines = ids.map((i) => stats[i]);
   const answer = (
     await choose([lines.join(" "), lines.slice().reverse().join(" ")])
   ).text;
@@ -117,10 +133,11 @@ export async function comment(b: Ball) {
     base,
     base + " " + b.s.runs + "/" + b.s.wickets + ".",
   ]);
-  await query(
-    "update balls set commentary=$1,status=$2 where match='demo' and seq=$3 and status='pending'",
+  const changed = await query(
+    "update balls set commentary=$1,status=$2 where match='demo' and seq=$3 and status='pending' returning seq",
     [text, status, b.seq],
   );
+  if (!changed.length) return;
   metrics.commentMs = Date.now() - start;
   publish({ type: "comment", seq: b.seq, comment: text, status });
 }

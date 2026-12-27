@@ -1,4 +1,4 @@
-import push from "web-push";
+import * as push from "web-push";
 import { env, query } from "./db.ts";
 import { required, limit } from "./auth.ts";
 import { z } from "zod";

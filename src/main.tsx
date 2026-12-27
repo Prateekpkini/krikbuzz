@@ -95,6 +95,7 @@ function App() {
               },
             )}
           </nav>
+          {user && <Alerts />}
           <button
             className="theme"
             aria-label="Toggle theme"
@@ -188,3 +189,5 @@ function App() {
 createRoot(document.getElementById("root")!).render(<App />);
 if ("serviceWorker" in navigator)
   void navigator.serviceWorker.register("/sw.js");
+
+import { Alerts } from "./Alerts";

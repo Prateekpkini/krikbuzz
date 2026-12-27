@@ -39,6 +39,7 @@ app.use(express.json({ limit: "8kb" }));
 app.get("/api/health", (_, res) => res.json({ status: "ok" }));
 await auth(app);
 arena(app);
+notifications(app);
 const path = "/api/matches/demo/";
 app.get("/api/matches", async (_, res) =>
   res.json({ matches: [await match()] }),
@@ -100,7 +101,10 @@ app.post(path + "ask", required, async (req, res) => {
 });
 async function simulate(force = false) {
   const b = await tick(force);
-  if (b) void comment(b).catch(console.error);
+  if (b) {
+    void comment(b).catch(console.error);
+    void notify(b).catch(console.error);
+  }
   return b;
 }
 app.post(path + "simulate", required, admin, async (_, res) =>
@@ -125,16 +129,14 @@ app.use(((err, req, res, next) => {
   const status = err instanceof z.ZodError ? 400 : err.status || 500;
   if (status >= 500)
     console.error(JSON.stringify({ path: req.path, error: err.message }));
-  res
-    .status(status)
-    .json({
-      error:
-        status >= 500
-          ? "Service unavailable"
-          : status === 400
-            ? "Check your input. Passwords need at least 8 characters."
-            : err.message,
-    });
+  res.status(status).json({
+    error:
+      status >= 500
+        ? "Service unavailable"
+        : status === 400
+          ? "Check your input. Passwords need at least 8 characters."
+          : err.message,
+  });
 }) as express.ErrorRequestHandler);
 const cleanup = await live(server);
 await simulate();
@@ -150,3 +152,5 @@ for (const sig of ["SIGINT", "SIGTERM"])
     cleanup();
     server.close(() => void closeDb());
   });
+
+import { notifications, notify } from "./push.ts";

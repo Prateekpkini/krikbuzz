@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { Hero, Card, Momentum, Timeline, Replay } from "./Match";
 import { Arena, Login, Panel } from "./Social";
+import { Alerts } from "./Alerts";
 import { stored, api, useFeed, type User } from "./feed";
 import "@fontsource-variable/inter/index.css";
 import "@fontsource/barlow-condensed/latin-700.css";
@@ -53,6 +54,7 @@ function App() {
     bs = all.filter((x) => x.innings === b?.innings);
   const live = status === "Connected";
   function save(u: User | null) {
+    if (!u) void api("/auth/logout", {}).catch(() => {});
     set(u);
     localStorage.setItem("account", JSON.stringify(u));
   }
@@ -189,5 +191,3 @@ function App() {
 createRoot(document.getElementById("root")!).render(<App />);
 if ("serviceWorker" in navigator)
   void navigator.serviceWorker.register("/sw.js");
-
-import { Alerts } from "./Alerts";

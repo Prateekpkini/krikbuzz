@@ -55,4 +55,6 @@ for (const question of [
   "What is the weather?",
 ])
   assert.match((await api(path + "ask", { question })).answer, /only verify/);
+await api("auth/logout", {});
+await api(path + "ask", { question: "Score?" }, 401);
 console.log("Contracts passed", base, b.seq);

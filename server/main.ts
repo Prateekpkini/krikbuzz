@@ -8,6 +8,7 @@ import { live, metrics, redis } from "./live.ts";
 import { auth, admin, required, limit, fail } from "./auth.ts";
 import { arena, tick, match } from "./game.ts";
 import { ask, safe, comment, recover } from "./ai.ts";
+import { notifications, notify } from "./push.ts";
 import { publish } from "./live.ts";
 const port = z.coerce
   .number()
@@ -69,7 +70,7 @@ app.get(path + "chat", async (_, res) =>
   }),
 );
 app.post(path + "chat", required, async (req, res) => {
-  const text = z.string().trim().min(1).max(280).parse(req.body.text);
+  const text = z.string().trim().min(1).max(280).parse(req.body?.text);
   const { id, name } = res.locals.user;
   await limit("chat:" + id, 5, 10000);
   if (!(await safe(text)))
@@ -89,7 +90,7 @@ app.post(path + "chat", required, async (req, res) => {
 });
 app.post(path + "ask", required, async (req, res) => {
   await limit("ask:" + res.locals.user.id, 12, 60000);
-  const q = z.string().trim().min(1).max(250).parse(req.body.question);
+  const q = z.string().trim().min(1).max(250).parse(req.body?.question);
   const m = await match();
   const innings = /first innings/i.test(q) ? 1 : m.snapshot.innings;
   res.json({
@@ -152,5 +153,3 @@ for (const sig of ["SIGINT", "SIGTERM"])
     cleanup();
     server.close(() => void closeDb());
   });
-
-import { notifications, notify } from "./push.ts";

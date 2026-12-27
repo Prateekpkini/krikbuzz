@@ -59,6 +59,12 @@ export const admin: RequestHandler = (_, res, next) => {
   next();
 };
 export async function auth(app: Express) {
+  app.post("/api/auth/logout", required, async (req, res) => {
+    await query("delete from sessions where digest=$1", [
+      digest(req.headers.authorization!.slice(7)),
+    ]);
+    res.json({ status: "ok" });
+  });
   if (env.ADMIN_EMAIL || env.ADMIN_PASSWORD) {
     const { email, password } = credentials.parse({
       email: env.ADMIN_EMAIL,

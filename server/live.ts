@@ -1,5 +1,6 @@
 import { WebSocketServer, WebSocket } from "ws";
 import { Redis } from "ioredis";
+import { Client as Listener } from "pg";
 import type { Server } from "node:http";
 import { env, query, history, allowed } from "./db.ts";
 import type { Ball } from "../src/cricket.ts";
@@ -68,6 +69,34 @@ async function drain() {
   }
 }
 const source = crypto.randomUUID();
+let listener: Listener | undefined;
+function receive(data: string) {
+  const m = JSON.parse(data);
+  if (m.source !== source) local(m.event);
+}
+// Transaction poolers cannot retain LISTEN registrations.
+async function listen() {
+  if (listener || pub || !env.DATABASE_URL_UNPOOLED || !clients.size) return;
+  const connection = new Listener({
+    connectionString: env.DATABASE_URL_UNPOOLED,
+  });
+  listener = connection;
+  const reset = () => {
+    if (listener === connection) listener = undefined;
+  };
+  connection.on("error", reset);
+  connection.on("end", reset);
+  connection.on("notification", (msg) => {
+    if (msg.payload) receive(msg.payload);
+  });
+  try {
+    await connection.connect();
+    await connection.query("listen krikbuzz_demo");
+  } catch {
+    reset();
+    await connection.end().catch(() => {});
+  }
+}
 function local(event: any) {
   if (event.type === "tick") void drain();
   else for (const ws of clients.keys()) send(ws, event);
@@ -78,13 +107,17 @@ export function publish(event: object) {
     void pub
       .publish("krikbuzz:demo", JSON.stringify({ source, event }))
       .catch(console.error);
+  else if (!pub && env.DATABASE_URL_UNPOOLED) {
+    const payload = JSON.stringify({ source, event });
+    if (Buffer.byteLength(payload) < 7900)
+      void query("select pg_notify('krikbuzz_demo',$1)", [payload]).catch(
+        console.error,
+      );
+  }
 }
 export async function live(server: Server) {
   head = (await query("select seq from matches where id='demo'"))[0].seq;
-  sub?.on("message", (_, data) => {
-    const m = JSON.parse(data);
-    if (m.source !== source) local(m.event);
-  });
+  sub?.on("message", (_, data) => receive(data));
   if (sub) void sub.subscribe("krikbuzz:demo").catch(console.error);
   server.on("upgrade", (req, socket, buf) => {
     const { pathname, searchParams: p } = new URL(req.url!, "http://localhost");
@@ -102,11 +135,16 @@ export async function live(server: Server) {
     wss.handleUpgrade(req, socket, buf, (ws) => {
       const c: Client = { since, alive: true, queue: [] };
       clients.set(ws, c);
+      void listen();
       metrics.connected = clients.size;
       if (since) metrics.resumes++;
       ws.on("error", () => ws.terminate());
       ws.on("close", () => {
         clients.delete(ws);
+        if (!clients.size && listener) {
+          void listener.end().catch(() => {});
+          listener = undefined;
+        }
         metrics.connected = clients.size;
       });
       ws.on("pong", () => (c.alive = true));
@@ -134,6 +172,7 @@ export async function live(server: Server) {
   });
   const poll = setInterval(drain, 450);
   const ping = setInterval(() => {
+    void listen();
     for (const [ws, c] of clients) {
       if (!c.alive) ws.terminate();
       else {
@@ -148,6 +187,7 @@ export async function live(server: Server) {
     for (const ws of clients.keys()) ws.terminate();
     pub?.disconnect();
     sub?.disconnect();
+    void listener?.end();
     wss.close();
   };
 }

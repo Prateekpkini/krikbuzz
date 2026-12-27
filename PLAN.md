@@ -10,3 +10,15 @@ Baseline 598ce88 has only a README. The supplied brief is the contract. No separ
 6. M7 — dark pitch green, lime highlights, bold tabular scores and team colours. Prioritize score, current over and timeline. Test replay while live, auth, chat, predictions and analytics across five viewport sizes.
 7. Bonus — offline snapshot and reconnect, optional voice and push, two replicas and diagnostics. Verify permissions, stale states and fallback.
 8. Release — repeat contracts against deployment, record measured results, operating limits and walkthrough. External hosting, model access and push credentials are release dependencies.
+
+## Delivery log
+
+- [x] Foundation and storage. Added strict TypeScript, schema bootstrap, local PGlite and external PostgreSQL.
+- [x] M1 and M2. Role and session contracts, scoring and restart checks passed. Replaced the first PostgreSQL adapter after replica testing exposed JSON double encoding.
+- [x] M3. Local 50 and 150 client runs reconciled. Two PostgreSQL workers recovered with Redis disabled. GitHub Actions run 52119096304 passed cross-instance publication with Redis.
+- [x] M4 and M5 local checks. Raced picks, replayed settlement, tested rolling limits across replicas and fail-closed moderation.
+- [x] M6 deterministic and mocked checks. Verified evidence selection, three highlights, fake numerical claims, named comparisons and failure recovery.
+- [x] M7. Inspected five browser widths, moved replay away from target, corrected badge contrast and reduced stadium bytes. Two browser journeys passed including offline recovery.
+- [x] Operations. Added Compose, CI, recovery instructions, screenshots and five-minute demo. Admin permissions and subscription round trip passed.
+- [ ] Validate actual provider, voice, installation and device push. No external credentials or device delivery verification.
+- [ ] Production. Railway refused project creation on the expired trial. No paid plan was started. Repeat tests with BASE and SECOND after provisioning and enter the public URL in README.

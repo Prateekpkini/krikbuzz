@@ -687,6 +687,7 @@ dialog form {
   td:last-child,
   th:last-child {
     padding-right: 12px;
+    width: 20%;
   }
   .row.wrap button {
     font-size: 11px;
@@ -730,12 +731,19 @@ dialog form {
     gap: 6px;
   }
 }
-@media (max-width: 370px) {
-  .meta {
-    font-size: 7px;
-  }
-}
 @media (max-width: 600px) {
+  header .shell:has([aria-label="Wicket alerts"]) {
+    gap: 5px;
+  }
+  header .shell:has([aria-label="Wicket alerts"]) button:not(.brand) {
+    padding-inline: 6px;
+  }
+  header .shell:has([aria-label="Wicket alerts"]) .brand {
+    font-size: 17px;
+  }
+  header .shell:has([aria-label="Wicket alerts"]) nav button {
+    padding-inline: 2px;
+  }
   .meta {
     font-size: 10px;
   }

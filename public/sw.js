@@ -14,7 +14,7 @@ self.addEventListener("install", (event) =>
         "/stadium.webp",
         "/au.svg",
         "/in.svg",
-        "/icon.svg",
+        "/icon.svg", "/icon-192.png", "/icon-512.png",
         "/manifest.webmanifest",
       ]);
       await cache.put("/", page);
@@ -50,7 +50,7 @@ self.addEventListener("push", (e) => {
     self.registration.showNotification("Wicket! · Krikbuzz Live", {
       body: text,
       tag: "wicket-" + seq,
-      icon: "/icon.svg",
+      icon: "/icon.svg", "/icon-192.png", "/icon-512.png",
     }),
   );
 });
@@ -58,3 +58,4 @@ self.addEventListener("notificationclick", (e) => {
   e.notification.close();
   e.waitUntil(self.clients.openWindow("/"));
 });
+

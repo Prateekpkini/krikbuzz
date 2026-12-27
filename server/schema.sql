@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS matches(id text primary key, seq int not null default 0, snapshot jsonb, tick bigint default 0);
+INSERT INTO matches(id) values ('demo') ON CONFLICT DO NOTHING;
+CREATE TABLE IF NOT EXISTS balls(match text references matches,seq int, cycle int, event jsonb not null, commentary text,status text default 'pending',primary key(match,seq));
+CREATE INDEX IF NOT EXISTS history ON balls(match,cycle,seq);
+CREATE TABLE IF NOT EXISTS fans(id serial primary key,email text unique,name text,password text,role text default 'fan');
+CREATE TABLE IF NOT EXISTS sessions(digest text primary key,fan int references fans, expires timestamptz default now()+interval '7 days');
+CREATE TABLE IF NOT EXISTS limits(key text primary key,hits jsonb);
+CREATE TABLE IF NOT EXISTS predictions(match text references matches,cycle int,innings int,over_no int,fan int references fans,bucket text,points int,primary key(match,cycle,innings,over_no,fan));
+CREATE TABLE IF NOT EXISTS chat(id serial primary key,match text references matches,fan int references fans,body text,created timestamptz default now());
+CREATE TABLE IF NOT EXISTS subscriptions(endpoint text primary key,fan int references fans,subscription jsonb);

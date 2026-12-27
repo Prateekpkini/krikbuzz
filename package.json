@@ -5,7 +5,7 @@
   "scripts": {
     "test": "tsx --test tests/*.test.ts",
     "start": "tsx server/main.ts",
-    "build": "tsc && vite build"
+    "build": "node --check public/sw.js && tsc && vite build"
   },
   "repository": {
     "type": "git",

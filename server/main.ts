@@ -46,6 +46,7 @@ app.use("/api", (req, res, next) => {
 });
 app.use(express.json({ limit: "8kb" }));
 app.get("/api/health", (_, res) => res.json({ status: "ok" }));
+app.get("/api/time", (_, res) => res.json({ now: Date.now() }));
 await auth(app);
 arena(app);
 notifications(app);
